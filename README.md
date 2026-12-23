@@ -6,16 +6,17 @@ A hidden-traitor party game for the browser. Little lantern folk keep a lighthou
 
 ![Menu](screenshots/menu.jpg)
 
-| In the lighthouse | After a vote |
-|---|---|
-| ![Playing](screenshots/play.jpg) | ![The rowboat](screenshots/vote.jpg) |
+| In the lighthouse | On the ferry | After a vote |
+|---|---|---|
+| ![Playing](screenshots/play.jpg) | ![The ferry](screenshots/ferry.jpg) | ![The rowboat](screenshots/vote.jpg) |
 
 ## What's in it
 
 - Play alone against bots, or with friends (up to 10 lanterns, bots fill empty seats)
-- 13 rooms and 12 chore mini-games
+- Two places, a lighthouse and an old ferry, with 13 rooms each and 12 chore mini-games
 - Six Snuffer powers: Snuff, Smoke, Gust, Fog, Puppet and Echo
 - One gift for each Keeper: Flare (see far), Tracks (see footprints), Dash (run fast) or a pocket bell (call a meeting from anywhere)
+- Snuffed players drift on as wisps, finish chores and can leave a glimmer that everyone sees into
 - Storm nights, where lightning shows everyone more for a moment
 - A recap after each match: who snuffed whom, where, and who voted well
 - Meetings with typed chat. Bots understand simple sentences, and Snuffer bots lie.
@@ -28,7 +29,7 @@ A hidden-traitor party game for the browser. Little lantern folk keep a lighthou
 |---|---|
 | Move | WASD, arrows, or drag |
 | Use, report, ring the bell | E or Space |
-| Keeper gift | Q |
+| Keeper gift, or glimmer as a wisp | Q |
 | Snuff / Smoke / Gust | Q / F / G |
 | Fog / Puppet / Echo | C / R / T |
 | Quick signs (Hi, !, ?, heart) | 1 to 4 |
@@ -36,7 +37,7 @@ A hidden-traitor party game for the browser. Little lantern folk keep a lighthou
 
 ## Playing with friends
 
-Press **Play with friends**, open a house and share the 4-letter code. The host's browser runs the match, so it ends if the host leaves.
+Press **Play with friends**, open a house, then send the invite link or the 4-letter code. The host's browser runs the match, so it ends if the host leaves.
 
 Players connect directly to each other (WebRTC), so their browsers can see each other's IP addresses. [PeerJS](https://peerjs.com)'s free public server introduces them. Some strict networks block this.
 

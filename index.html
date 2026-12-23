@@ -619,11 +619,11 @@ async function viaInternet(c,h){
  return{set(o){mineD={...mineD,...o};P.set(id,mineD);out()},peers:()=>{const n=performance.now();for(const[i,t]of seen)if(n-t>8000)drop(i);return[...P].map(([i,d])=>({id:i,me:i===id,d}))},close(){shut=true;setTimeout(()=>peer.destroy(),300)}}}
 let roomSoon=null;const askRoom=()=>roomSoon??=window.claude?.use?window.claude.use('room').catch(()=>null):null;askRoom();
 let connect=async function(c,h){
- if(window.LAN_PLAY&&location.hash!=='#internet'){const id=Math.random().toString(36).slice(2,14),P=new Map([[id,{}]]);let busy=false,dirty=false;const push=async()=>{if(busy){dirty=true;return}busy=true;dirty=false;try{await fetch('/set?id='+id,{method:'POST',body:JSON.stringify(P.get(id))})}catch{}busy=false;if(dirty)push()};
-  const up=await new Promise(ok=>{const es=new EventSource('/ev?id='+id),no=()=>{es.close();ok(false)},t=setTimeout(no,5000);es.onopen=()=>{clearTimeout(t);es.onerror=null;ok(true)};es.onerror=()=>{clearTimeout(t);no()};es.onmessage=e=>{const m=JSON.parse(e.data);if(m.id===id)return;m.p?P.set(m.id,m.p):P.delete(m.id)}});
+ if(window.LAN_PLAY&&location.hash!=='#internet'){const id=Math.random().toString(36).slice(2,14),P=new Map([[id,{}]]);let busy=false,dirty=false,es;const push=async()=>{if(busy){dirty=true;return}busy=true;dirty=false;try{await fetch('/set?id='+id,{method:'POST',body:JSON.stringify(P.get(id))})}catch{}busy=false;if(dirty)push()};
+  const up=await new Promise(ok=>{es=new EventSource('/ev?id='+id),no=()=>{es.close();ok(false)},t=setTimeout(no,5000);es.onopen=()=>{clearTimeout(t);es.onerror=null;ok(true)};es.onerror=()=>{clearTimeout(t);no()};es.onmessage=e=>{const m=JSON.parse(e.data);if(m.id===id)return;m.p?P.set(m.id,m.p):P.delete(m.id)}});
   /* The Wi-Fi server has stopped but the page is still open: play over the internet instead. */
   if(!up)return viaInternet(c,h);
-  return{set(o){P.set(id,{...P.get(id),...o});push()},peers:()=>[...P].map(([i,d])=>({id:i,me:i===id,d}))}}
+  return{set(o){P.set(id,{...P.get(id),...o});push()},peers:()=>[...P].map(([i,d])=>({id:i,me:i===id,d})),close(){es.close()}}}
  if(!window.claude?.use)return viaInternet(c,h);
  const room=await Promise.race([askRoom(),new Promise(r=>setTimeout(r,75000,null))]);if(!room)return null;
  let dead=false;room.onPeers(()=>{},()=>dead=true);for(let i=0;i<100&&!room.connected()&&!dead;i++)await new Promise(r=>setTimeout(r,200));if(dead||!room.connected())return null;

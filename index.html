@@ -24,6 +24,7 @@ button.go{background:var(--coral);border-color:var(--coral);color:#2a0b0e;font-w
 .row>button,.row>label{flex:1 1 auto}
 button[aria-pressed=true]{background:var(--foam);color:#14302b;border-color:var(--foam)}
 input:not([type=range]){cursor:text;width:100%;user-select:text;-webkit-user-select:text;background:#170a1b}
+#llink a{color:var(--foam);overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 #say{display:flex;gap:8px}#say input{flex:1}
 #people{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}#people li{background:#170a1b;border-radius:10px;padding:8px 12px}
 #lcode{font-size:52px;letter-spacing:.08em;color:var(--foam);user-select:text;-webkit-user-select:text}
@@ -98,7 +99,7 @@ input:not([type=range]){cursor:text;width:100%;user-select:text;-webkit-user-sel
  <div id="lroom" hidden><p style="margin:0">House code</p><div id="lcode" class="big"></div><ul id="people"></ul>
   <div class="row" id="lset"><label for="fill">Lanterns, bots fill the rest</label><select id="fill"><option value="0">Only us</option><option value="4">4</option><option value="6">6</option><option value="8" selected>8</option><option value="10">10</option></select></div>
   <button class="go" id="lstart" style="width:100%;margin-bottom:10px">Start the night</button><button id="lopt" style="width:100%;margin-bottom:10px">Match options</button></div>
- <p id="lmsg" role="status"></p><button id="lback">Back</button></div></section>
+ <p id="lmsg" role="status"></p><p id="llink" hidden><a href="https://andreasgraykristoffersen.github.io/snuffed-out/" target="_blank" rel="noopener">andreasgraykristoffersen.github.io/snuffed-out</a></p><button id="lback">Back</button></div></section>
 <section id="task" class="veil" hidden><div class="box"><h2 id="tname"></h2><p id="thint"></p><div id="tbody"></div><button id="tclose">Close</button></div></section>
 <section id="meet" class="veil" hidden><div class="box">
  <div id="mhead"><h2 id="mtitle"></h2><span id="mtime" class="big" style="font-size:28px"></span></div>
@@ -603,25 +604,29 @@ let last=performance.now();
 /* ---------- multiplayer: the host runs the match, everyone shares state through presence ---------- */
 let lastSt=null,sendT=0,hostSeen=0,myNick='';const gone={};
 /* Outside claude.ai the page talks browser to browser (WebRTC). PeerJS's free server only introduces the two sides. */
-const PJS='https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js',PSRI='sha512-iFU+yF1keEaLDC9HEwPfLMSRaS0unBHE14GEgx6pQKJXjp5v0tvX8xpfp2lgJ62XEjbYp/M5C3CAmej/PWXMyA==';
+const PJS=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js','https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],PSRI='sha512-iFU+yF1keEaLDC9HEwPfLMSRaS0unBHE14GEgx6pQKJXjp5v0tvX8xpfp2lgJ62XEjbYp/M5C3CAmej/PWXMyA==';
 async function viaInternet(c,h){
- if(!window.Peer)await new Promise((ok,no)=>{const e=document.createElement('script');e.src=PJS;e.integrity=PSRI;e.crossOrigin='anonymous';e.onload=ok;e.onerror=no;document.head.append(e)});
+ for(const u of PJS){if(window.Peer)break;await new Promise(ok=>{const e=document.createElement('script'),t=setTimeout(ok,8000);e.src=u;e.integrity=PSRI;e.crossOrigin='anonymous';e.onload=e.onerror=()=>{clearTimeout(t);ok()};document.head.append(e)})}
+ if(!window.Peer)throw{type:'no-script'};
  const HID='snuffed-out-house-'+c.toLowerCase(),peer=h?new Peer(HID):new Peer(),P=new Map(),links=new Map(),seen=new Map();let id='',mineD={},shut=false;
  const small=d=>d&&typeof d==='object'&&!Array.isArray(d)&&JSON.stringify(d).length<6000;
  const out=()=>{if(shut)return;if(h){const crewD=[...P].filter(([i])=>i!==id).map(([i,d])=>[i,{code:d.code,nick:d.nick,host:false}]);for(const l of links.values())if(l.open&&(l.dataChannel?.bufferedAmount||0)<60000)l.send({d:mineD,c:crewD})}else for(const l of links.values())if(l.open)l.send(mineD)};
  const drop=i=>{P.delete(i);links.get(i)?.close();links.delete(i);seen.delete(i)};
- await new Promise((ok,no)=>{const t=setTimeout(no,15000);peer.on('error',e=>{if(!id||e.type==='peer-unavailable')no(e)});
+ await new Promise((ok,no)=>{const t=setTimeout(()=>no({type:'timeout'}),15000);peer.on('error',e=>{if(!id||e.type==='peer-unavailable')no(e)});
   peer.on('open',i=>{id=i;P.set(id,{});if(h){clearTimeout(t);ok();return}const l=peer.connect(HID,{reliable:true,serialization:'json'});links.set(HID,l);l.on('open',()=>{seen.set(HID,performance.now());clearTimeout(t);ok()});l.on('close',()=>drop(HID));
    l.on('data',m=>{if(!m||!small(m.d)||!Array.isArray(m.c))return;seen.set(HID,performance.now());for(const k of[...P.keys()])if(k!==id&&k!==HID)P.delete(k);P.set(HID,m.d);for(const x of m.c.slice(0,20))if(Array.isArray(x)&&typeof x[0]==='string'&&x[0]!==id&&small(x[1]))P.set(x[0],x[1])})});
   if(h){peer.on('connection',l=>{if(links.size>=15){l.close();return}links.set(l.peer,l);seen.set(l.peer,performance.now());l.on('data',d=>{if(small(d)){seen.set(l.peer,performance.now());P.set(l.peer,{...d,host:false,st:null})}});l.on('close',()=>drop(l.peer))});peer.on('disconnected',()=>{if(!shut)setTimeout(()=>{try{peer.reconnect()}catch{}},1500)})}}).catch(e=>{peer.destroy();throw e});
  return{set(o){mineD={...mineD,...o};P.set(id,mineD);out()},peers:()=>{const n=performance.now();for(const[i,t]of seen)if(n-t>8000)drop(i);return[...P].map(([i,d])=>({id:i,me:i===id,d}))},close(){shut=true;setTimeout(()=>peer.destroy(),300)}}}
+let roomSoon=null;const askRoom=()=>roomSoon??=window.claude?.use?window.claude.use('room').catch(()=>null):null;askRoom();
 let connect=async function(c,h){
  if(window.LAN_PLAY&&location.hash!=='#internet'){const id=Math.random().toString(36).slice(2,14),P=new Map([[id,{}]]);let busy=false,dirty=false;const push=async()=>{if(busy){dirty=true;return}busy=true;dirty=false;try{await fetch('/set?id='+id,{method:'POST',body:JSON.stringify(P.get(id))})}catch{}busy=false;if(dirty)push()};
-  await new Promise((ok,no)=>{const es=new EventSource('/ev?id='+id);es.onopen=ok;es.onerror=no;es.onmessage=e=>{const m=JSON.parse(e.data);if(m.id===id)return;m.p?P.set(m.id,m.p):P.delete(m.id)}});
+  const up=await new Promise(ok=>{const es=new EventSource('/ev?id='+id),no=()=>{es.close();ok(false)},t=setTimeout(no,5000);es.onopen=()=>{clearTimeout(t);es.onerror=null;ok(true)};es.onerror=()=>{clearTimeout(t);no()};es.onmessage=e=>{const m=JSON.parse(e.data);if(m.id===id)return;m.p?P.set(m.id,m.p):P.delete(m.id)}});
+  /* The Wi-Fi server has stopped but the page is still open: play over the internet instead. */
+  if(!up)return viaInternet(c,h);
   return{set(o){P.set(id,{...P.get(id),...o});push()},peers:()=>[...P].map(([i,d])=>({id:i,me:i===id,d}))}}
  if(!window.claude?.use)return viaInternet(c,h);
- const room=await Promise.race([window.claude.use('room'),new Promise(r=>setTimeout(r,12000,null))]).catch(()=>null);if(!room)return null;
- let dead=false;room.onPeers(()=>{},()=>dead=true);for(let i=0;i<40&&!room.connected()&&!dead;i++)await new Promise(r=>setTimeout(r,200));if(dead||!room.connected())return null;
+ const room=await Promise.race([askRoom(),new Promise(r=>setTimeout(r,75000,null))]);if(!room)return null;
+ let dead=false;room.onPeers(()=>{},()=>dead=true);for(let i=0;i<100&&!room.connected()&&!dead;i++)await new Promise(r=>setTimeout(r,200));if(dead||!room.connected())return null;
  return{set(o){room.presence(o).catch(()=>{})},peers:()=>room.peers().map(p=>({id:p.peer,me:p.sameTab,d:p.presence||{}}))}};
 const crew=()=>NET?NET.peers().filter(p=>p.d.code===code&&typeof p.d.nick==='string').sort((a,b)=>a.id<b.id?-1:1):[];
 const hostOf=()=>crew().find(p=>p.d.host===true);
@@ -666,11 +671,16 @@ function netTick(now){if(!NET||!code)return;
  if(!S&&!$('lobby').hidden)lobbyDraw()}
 function toLobby(){S=null;lastSt=HOST?null:lastSt;closeTask();hideReveal();for(const i of['end','hud','meet','menu','splash'])$(i).hidden=true;$('lobby').hidden=false;$('ljoin').hidden=!!code;$('lroom').hidden=!code}
 function lobbyDraw(){if(!code)return;const c=crew(),k=c.map(p=>p.id+p.d.nick+p.d.host).join()+HOST;if($('people').k===k&&$('lcode').textContent===code)return;$('people').k=k;$('lcode').textContent=code;$('people').replaceChildren(...c.map(p=>{const l=document.createElement('li');l.textContent=clean(p.d.nick,12)+(p.d.host?', host':'')+(p.me?' (you)':'');return l}));$('lset').hidden=$('lstart').hidden=$('lopt').hidden=!HOST;if(!HOST)$('lmsg').textContent=hostOf()?'Waiting for the host to start.':'Looking for that house. Check the code if this takes long.';else $('lmsg').textContent=c.length<2?'Send the code to a friend, then start when they show up here.':''}
+let tryId=0;const newCode=()=>[...Array(4)].map(()=>pick([...'BCDFGHJKLMNPRSTVWXZ'])).join('');
 async function enter(c,h){myNick=clean($('nick').value,12)||pick(FOLK)[0];$('nick').value=myNick;try{localStorage.setItem('snuffed-nick',myNick)}catch{}
- $('lmsg').textContent='Connecting...';$('host').disabled=$('join').disabled=true;NET=await connect(c,h).catch(()=>null);$('host').disabled=$('join').disabled=false;
- if(!NET){$('lmsg').textContent=window.claude?.use?'Live play could not connect. Everyone needs to be signed in on claude.ai and invited to this page.':h?'Could not open a house. Check your internet and try again.':'No open house found with that code. Check the code and your internet.';return}
+ askRoom();const me=++tryId,busy=v=>$('host').disabled=$('join').disabled=v;let err=null,n=null;$('llink').hidden=true;$('lmsg').textContent='Connecting...';busy(true);
+ const slow=setTimeout(()=>{if(me===tryId)$('lmsg').textContent='Still connecting. This can take up to a minute.'},6000);
+ for(let i=0;i<(h&&!roomSoon?3:1)&&!n&&me===tryId;i++){if(i)c=newCode();err=null;n=await connect(c,h).catch(e=>{err=e||{};return null});if(err?.type==='no-script')break}
+ clearTimeout(slow);if(me!==tryId){if(n?.close){n.close();if(keepNet===n)keepNet=null}return}
+ busy(false);NET=n;
+ if(!NET){const t=err?.type;$('lmsg').textContent=roomSoon?'Live play did not start on this page. Play with friends here instead, no account needed:':t==='no-script'?'This copy of the game cannot reach the internet. Play with friends here instead:':t==='peer-unavailable'?'No open house found with that code. Check the code, and that your friend still has the house open.':'The connection service did not answer. Some school and work networks block it. Try again, or try another network.';$('llink').hidden=!(roomSoon||t==='no-script');return}
  code=c;HOST=h;CLIENT=!h;hostSeen=performance.now();lastSt=null;$('lmsg').textContent='';NET.set({code,k:mine.k,h:mine.h,nick:myNick,host:h,st:null,in:null,aq:null,g:0});toLobby();lobbyDraw()}
-function leave(){if(NET&&code)NET.set({code:null,host:false,st:null,in:null,aq:null});const n=NET;code='';HOST=CLIENT=false;S=null;NET=null;if(n?.close){n.close();keepNet=null}else keepNet=n;closeTask();hideReveal();for(const i of['end','hud','meet','lobby','splash'])$(i).hidden=true;$('menu').hidden=false}
+function leave(){tryId++;$('host').disabled=$('join').disabled=false;$('llink').hidden=true;if(NET&&code)NET.set({code:null,host:false,st:null,in:null,aq:null});const n=NET;code='';HOST=CLIENT=false;S=null;NET=null;if(n?.close){n.close();keepNet=null}else keepNet=n;closeTask();hideReveal();for(const i of['end','hud','meet','lobby','splash'])$(i).hidden=true;$('menu').hidden=false}
 let keepNet=null;const connect0=connect;connect=async(c,h)=>keepNet||(keepNet=await connect0(c,h));
 function hostStart(){const c=crew().slice(0,10),names={};const hum=c.map(p=>{let n=clean(p.d.nick,12)||'Guest',b=n,i=2;while(names[n.toLowerCase()])n=b.slice(0,10)+' '+i++;names[n.toLowerCase()]=1;return{nick:n,me:p.me,net:p.me?null:p.id,k:p.d.k,h:HATS[p.d.h]?p.d.h:0}}).sort((a,b)=>b.me-a.me);
  if(Math.max(hum.length,+$('fill').value)<4){$('lmsg').textContent='You need at least 4 lanterns. Add bots or wait for friends.';toLobby();return}newGame(hum)}
@@ -697,7 +707,7 @@ const drawLook=()=>{const c=$('lookc').getContext('2d');c.clearRect(0,0,104,124)
 $('flame').onclick=()=>{mine.k=(mine.k+1)%FOLK.length;drawLook()};$('topper').onclick=()=>{mine.h=(mine.h+1)%HATS.length;drawLook()};
 $('optb').onclick=$('lopt').onclick=()=>$('opts').hidden=false;$('optx').onclick=()=>$('opts').hidden=true;
 $('online').onclick=()=>{audio();$('menu').hidden=true;$('lmsg').textContent='';toLobby()};
-$('host').onclick=()=>enter([...Array(4)].map(()=>pick([...'BCDFGHJKLMNPRSTVWXZ'])).join(''),true);
+$('host').onclick=()=>enter(newCode(),true);
 $('jform').onsubmit=e=>{e.preventDefault();const c=$('code').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==4){$('lmsg').textContent='A code is 4 letters.';return}enter(c,false)};
 try{$('nick').value=localStorage.getItem('snuffed-nick')||''}catch{}
 let qt=0;$('quit').onclick=()=>{const b=$('quit');b.blur();if(performance.now()-qt<3000){qt=0;b.textContent='Quit';leave()}else{qt=performance.now();b.textContent='Sure?';setTimeout(()=>b.textContent='Quit',3000)}};

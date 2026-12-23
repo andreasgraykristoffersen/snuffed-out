@@ -6,13 +6,14 @@ A hidden-traitor party game for the browser. Little lantern folk keep a lighthou
 
 ![Menu](screenshots/menu.jpg)
 
-| In the lighthouse | On the ferry | After a vote |
-|---|---|---|
-| ![Playing](screenshots/play.jpg) | ![The ferry](screenshots/ferry.jpg) | ![The rowboat](screenshots/vote.jpg) |
+| In the lighthouse | On the ferry | Dawn chase | After a vote |
+|---|---|---|---|
+| ![Playing](screenshots/play.jpg) | ![The ferry](screenshots/ferry.jpg) | ![Dawn chase](screenshots/chase.jpg) | ![The rowboat](screenshots/vote.jpg) |
 
 ## What's in it
 
 - Play alone against bots, or with friends (up to 10 lanterns, bots fill empty seats)
+- Two ways to play: Secret Snuffer with meetings and votes, or Dawn chase, where everyone knows the Snuffer and has to stay lit until sunrise
 - Two places, a lighthouse and an old ferry, with 13 rooms each and 12 chore mini-games
 - Six Snuffer powers: Snuff, Smoke, Gust, Fog, Puppet and Echo
 - One gift for each Keeper: Flare (see far), Tracks (see footprints), Dash (run fast) or a pocket bell (call a meeting from anywhere)
@@ -37,7 +38,7 @@ A hidden-traitor party game for the browser. Little lantern folk keep a lighthou
 
 ## Playing with friends
 
-Press **Play with friends**, open a house, then send the invite link or the 4-letter code. The host's browser runs the match, so it ends if the host leaves.
+Press **Play with friends**, open a house, then send the invite link or the 4-letter code. If someone drops out, a bot plays for them until they join again and take their seat back. The host's browser runs the match, so it ends if the host leaves.
 
 Players connect directly to each other (WebRTC), so their browsers can see each other's IP addresses. [PeerJS](https://peerjs.com)'s free public server introduces them. Some strict networks block this.
 

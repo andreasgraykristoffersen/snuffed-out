@@ -491,7 +491,7 @@ let mAt=0,mStep=0;const SC=[220,261.6,293.7,329.6,392,440,523.3],BASS=[110,87.3,
 function note(f,t,d,v,ty){const o=ac.createOscillator(),k=ac.createGain();o.type=ty;o.frequency.value=f;k.gain.setValueAtTime(.0001,t);k.gain.linearRampToValueAtTime(v,t+.02);k.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(k).connect(ac.destination);o.start(t);o.stop(t+d+.05)}
 function music(){if(!ac||ac.state!=='running'||muted||auto||!opt('music')||S?.mode==='over')return;const n=ac.currentTime;if(mAt<n)mAt=n+.05;while(mAt<n+.25){const m=S?.mode==='meet',i=mStep%8;if(i===0)note(BASS[(mStep>>3)%4],mAt,m?1.2:2.6,.05,'triangle');if(m&&i%2===0)note(i%4?1100:880,mAt,.05,.012,'square');if(R()<(m?.28:.4))note(pick(SC),mAt,m?.35:1.1,.028,'sine');if(!m&&i===4&&R()<.5)note(BASS[(mStep>>3)%4]*3,mAt,1.6,.014,'sine');mStep++;mAt+=m?.24:.36}}
 function poster(){
- const c=g;c.setTransform(D,0,0,D,0,0);const hz=H*(W>720?.62:.42),s=c.createLinearGradient(0,0,0,hz);s.addColorStop(0,'#2a1140');s.addColorStop(.6,'#6b2a5c');s.addColorStop(1,'#e2705f');c.fillStyle=s;c.fillRect(0,0,W,H);
+ const c=g;c.setTransform(D,0,0,D,0,0);const hz=H*(W>720?.62:.33),s=c.createLinearGradient(0,0,0,hz);s.addColorStop(0,'#2a1140');s.addColorStop(.6,'#6b2a5c');s.addColorStop(1,'#e2705f');c.fillStyle=s;c.fillRect(0,0,W,H);
  c.fillStyle='#fff';for(let i=0;i<70;i++){c.globalAlpha=.25+.5*Math.abs(Math.sin(i+time*.6));c.fillRect(i*197%W,(i*89%97)/97*hz*.7,2,2)}c.globalAlpha=1;
  const wide=W>720,lx=wide?W*.73:W*.5,ly=hz+20,k=Math.min(H/760,wide?1.25:.72,(hz+10)/520);
  el(c,W*.44,H*.17,H*.075,H*.075,'#ffe9c9');el(c,W*.44+H*.03,H*.155,H*.066,H*.066,'#4a1d4e');
@@ -504,7 +504,7 @@ function poster(){
  rr(c,-15,-62,30,48,15,'#3b2140');for(const y of[-150,-270])rr(c,8,y,18,28,9,'#ffd58a');
  const n=wide?7:5;for(let i=0;i<n;i++){const F=FOLK[[0,3,6,2,5,1,8][i]],x=(i-(n-1)/2)*78,bad=i===n-2;if(bad)puff(c,{x:x+16,y:52-Math.abs(x)*.05},time*.5);folk(c,x,64-Math.abs(x)*.06+Math.sin(time*2+i)*1.2,1.55,{f:F[1],c:F[2],i},{t:time,face:i%3===1?-1:1})}
  c.restore();
- const v=c.createLinearGradient(0,0,W,0);v.addColorStop(0,wide?'#241029dd':'#24102900');v.addColorStop(wide?.55:1,'#24102900');c.fillStyle=v;c.fillRect(0,0,W,H);if(!wide){const q=c.createLinearGradient(0,H*.46,0,H);q.addColorStop(0,'#24102900');q.addColorStop(.25,'#241029ee');c.fillStyle=q;c.fillRect(0,0,W,H)}}
+ const v=c.createLinearGradient(0,0,W,0);v.addColorStop(0,wide?'#241029dd':'#24102900');v.addColorStop(wide?.55:1,'#24102900');c.fillStyle=v;c.fillRect(0,0,W,H);if(!wide){const q=c.createLinearGradient(0,H*.4,0,H);q.addColorStop(0,'#24102900');q.addColorStop(.25,'#241029ee');c.fillStyle=q;c.fillRect(0,0,W,H)}}
 const fogC=document.createElement('canvas');fogC.width=fogC.height=380;{const c=fogC.getContext('2d');c.translate(190,190);for(let i=0;i<34;i++){const a=i*2.4,d=i<14?i*7:112+i%3*12,q=48+i%4*7;const gr=c.createRadialGradient(Math.cos(a)*d,Math.sin(a)*d,4,Math.cos(a)*d,Math.sin(a)*d,q);gr.addColorStop(0,i%2?'#c9d8dc':'#aebfc9');gr.addColorStop(.6,i%2?'#c9d8dccc':'#aebfc9cc');gr.addColorStop(1,'#aebfc900');c.fillStyle=gr;c.fillRect(-190,-190,380,380)}}
 function draw(){
  if(!S)return poster();if(S.mode==='meet'&&S.meet.over&&!auto)scene();

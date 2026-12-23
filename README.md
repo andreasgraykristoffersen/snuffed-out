@@ -15,6 +15,9 @@ A hidden-traitor party game for the browser. Little lantern folk keep a lighthou
 - Play alone against bots, or with friends (up to 10 lanterns, bots fill empty seats)
 - 13 rooms and 12 chore mini-games
 - Six Snuffer powers: Snuff, Smoke, Gust, Fog, Puppet and Echo
+- One gift for each Keeper: Flare (see far), Tracks (see footprints), Dash (run fast) or a pocket bell (call a meeting from anywhere)
+- Storm nights, where lightning shows everyone more for a moment
+- A recap after each match: who snuffed whom, where, and who voted well
 - Meetings with typed chat. Bots understand simple sentences, and Snuffer bots lie.
 - Match options, lantern colours and toppers, and music that is made up as it plays
 - Works with keyboard or touch
@@ -25,8 +28,10 @@ A hidden-traitor party game for the browser. Little lantern folk keep a lighthou
 |---|---|
 | Move | WASD, arrows, or drag |
 | Use, report, ring the bell | E or Space |
+| Keeper gift | Q |
 | Snuff / Smoke / Gust | Q / F / G |
 | Fog / Puppet / Echo | C / R / T |
+| Quick signs (Hi, !, ?, heart) | 1 to 4 |
 | Map | M |
 
 ## Playing with friends
